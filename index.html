@@ -116,7 +116,8 @@
             <label class="field-label" for="phone">
               ¿Cuál es tu número telefónico (WhatsApp)? <span class="req-badge">*</span>
             </label>
-            <input type="tel" id="phone" name="phone" placeholder="Ej. +56 9 1234 5678" required />
+            <input type="tel" id="phone" name="phone" inputmode="tel" maxlength="16" placeholder="Ej. +56 9 1234 5678" required />
+            <p class="helper-text">Formato chileno: +56 9 XXXX XXXX</p>
             <p class="error-msg" role="alert"></p>
           </div>
 
@@ -234,6 +235,6 @@
   </div>
 
   <script src="fotos/galeria.js?v=1"></script>
-  <script src="app.js?v=2"></script>
+  <script src="app.js?v=3"></script>
 </body>
 </html>

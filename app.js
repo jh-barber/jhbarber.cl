@@ -11,7 +11,125 @@ const BARBER_CONFIG = {
   location: "San Diego 333",
   whatsappNumber: "56929567223", // WhatsApp real de Jhoseth (+56 9 2956 7223)
   currencySymbol: "$",
+  // Pega aquí el ID del Pixel de Meta (ej: "123456789012345"). Déjalo vacío "" si aún no lo tienes.
+  metaPixelId: "",
+  // Pega aquí la URL de tu Web App de Google Apps Script para guardar solicitudes en Google Sheets.
+  googleSheetsWebhookUrl: "",
 };
+
+const UTM_STORAGE_KEY = "jh_barber_utms";
+const TRACKED_PARAMS = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "fbclid"];
+
+function initMetaPixel() {
+  const pixelId = (BARBER_CONFIG.metaPixelId || "").trim();
+  if (!pixelId || typeof window.fbq === "function") return;
+
+  !(function (f, b, e, v, n, t, s) {
+    if (f.fbq) return;
+    n = f.fbq = function () {
+      n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments);
+    };
+    if (!f._fbq) f._fbq = n;
+    n.push = n;
+    n.loaded = !0;
+    n.version = "2.0";
+    n.queue = [];
+    t = b.createElement(e);
+    t.async = !0;
+    t.src = v;
+    s = b.getElementsByTagName(e)[0];
+    s.parentNode.insertBefore(t, s);
+  })(window, document, "script", "https://connect.facebook.net/en_US/fbevents.js");
+
+  window.fbq("init", pixelId);
+  window.fbq("track", "PageView");
+}
+
+function trackMetaEvent(eventName, params = {}) {
+  if (typeof window.fbq === "function") {
+    window.fbq("track", eventName, params);
+  }
+}
+
+function captureUtmParams() {
+  const urlParams = new URLSearchParams(window.location.search);
+  let stored = {};
+  try {
+    stored = JSON.parse(sessionStorage.getItem(UTM_STORAGE_KEY) || "{}");
+  } catch {
+    stored = {};
+  }
+
+  let updated = false;
+  TRACKED_PARAMS.forEach((key) => {
+    const val = urlParams.get(key);
+    if (val) {
+      stored[key] = val.trim();
+      updated = true;
+    }
+  });
+
+  if (updated) {
+    try {
+      sessionStorage.setItem(UTM_STORAGE_KEY, JSON.stringify(stored));
+    } catch {
+      // Ignorar si sessionStorage no está disponible
+    }
+  }
+  return stored;
+}
+
+function getStoredUtmParams() {
+  try {
+    return JSON.parse(sessionStorage.getItem(UTM_STORAGE_KEY) || "{}");
+  } catch {
+    return {};
+  }
+}
+
+function formatUtmSummary(utms) {
+  const parts = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"]
+    .filter((k) => utms[k])
+    .map((k) => `${k.replace("utm_", "")}: ${utms[k]}`);
+  if (utms.fbclid && parts.length === 0) {
+    parts.push("origen: Meta Ads (fbclid)");
+  }
+  return parts.join(" | ");
+}
+
+function parseChileanMobile(raw) {
+  let digits = String(raw || "").replace(/\D/g, "");
+  if (digits.startsWith("56")) {
+    digits = digits.slice(2);
+  }
+  if (digits.startsWith("0")) {
+    digits = digits.slice(1);
+  }
+  // Celular chileno: 9 dígitos empezando en 9 (ej: 912345678)
+  if (!/^9\d{8}$/.test(digits)) {
+    return { valid: false, formatted: raw.trim(), digits: "" };
+  }
+  // Evitar números falsos repetidos como 900000000 o 911111111
+  const subscriber = digits.slice(1);
+  if (/^(\d)\1{7}$/.test(subscriber)) {
+    return { valid: false, formatted: raw.trim(), digits: "" };
+  }
+  const formatted = `+56 9 ${digits.slice(1, 5)} ${digits.slice(5, 9)}`;
+  return { valid: true, formatted, digits: `56${digits}` };
+}
+
+function sendLeadToGoogleSheets(payload) {
+  const url = (BARBER_CONFIG.googleSheetsWebhookUrl || "").trim();
+  if (!url) return;
+
+  fetch(url, {
+    method: "POST",
+    mode: "no-cors",
+    keepalive: true,
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify(payload),
+  }).catch(() => {});
+}
 
 // Generador de miniaturas SVG limpias como fallback visual hasta que suban fotos reales
 function makePlaceholderPhoto(label, bg1, bg2, emoji) {
@@ -493,10 +611,11 @@ function updateTotalsAndProgress() {
     .join("");
 
   // Progreso (5 campos obligatorios)
+  const phoneCheck = parseChileanMobile(document.getElementById("phone").value);
   const requiredFields = [
     state.service !== null,
     document.getElementById("fullName").value.trim().length > 0,
-    document.getElementById("phone").value.trim().length > 0,
+    phoneCheck.valid,
     document.getElementById("preferredDate").value.trim().length > 0,
     state.schedule !== null,
   ];
@@ -517,8 +636,8 @@ function validateForm() {
     },
     {
       field: "phone",
-      valid: document.getElementById("phone").value.trim().length >= 6,
-      msg: "Ingresa un número de teléfono válido.",
+      valid: parseChileanMobile(document.getElementById("phone").value).valid,
+      msg: "Ingresa un celular chileno válido (ej: +56 9 1234 5678).",
     },
     {
       field: "preferredDate",
@@ -547,11 +666,13 @@ function validateForm() {
 
 function buildWhatsappMessage() {
   const fullName = document.getElementById("fullName").value.trim();
-  const phone = document.getElementById("phone").value.trim();
+  const phoneParsed = parseChileanMobile(document.getElementById("phone").value);
+  const phone = phoneParsed.valid ? phoneParsed.formatted : document.getElementById("phone").value.trim();
   const email = document.getElementById("email").value.trim();
   const preferredDate = document.getElementById("preferredDate").value;
   const notes = document.getElementById("notes").value.trim();
   const total = formatCLP(calculateTotal());
+  const utmSummary = formatUtmSummary(getStoredUtmParams());
 
   const lines = [
     `Hola *${BARBER_CONFIG.barberName}* (${BARBER_CONFIG.barberOwner}), quiero agendar una cita en *${BARBER_CONFIG.location}*:`,
@@ -570,13 +691,26 @@ function buildWhatsappMessage() {
     notes ? `• *Comentarios:* ${notes}` : null,
     "",
     `💰 *Total estimado:* ${total}`,
+    utmSummary ? `📊 *Campaña:* ${utmSummary}` : null,
   ];
 
   return lines.filter((l) => l !== null).join("\n");
 }
 
 document.addEventListener("DOMContentLoaded", () => {
+  initMetaPixel();
+  captureUtmParams();
   renderAllOptions();
+
+  const phoneInput = document.getElementById("phone");
+  phoneInput.addEventListener("blur", () => {
+    const parsed = parseChileanMobile(phoneInput.value);
+    if (parsed.valid) {
+      phoneInput.value = parsed.formatted;
+      clearError(phoneInput.closest(".field-group"));
+      updateTotalsAndProgress();
+    }
+  });
 
   ["fullName", "phone", "email", "preferredDate", "notes"].forEach((id) => {
     const el = document.getElementById(id);
@@ -595,9 +729,44 @@ document.addEventListener("DOMContentLoaded", () => {
     e.preventDefault();
     if (!validateForm()) return;
 
+    const phoneParsed = parseChileanMobile(phoneInput.value);
+    if (phoneParsed.valid) {
+      phoneInput.value = phoneParsed.formatted;
+    }
+
+    const utms = getStoredUtmParams();
     const message = buildWhatsappMessage();
     const encoded = encodeURIComponent(message);
     const waUrl = `https://wa.me/${BARBER_CONFIG.whatsappNumber}?text=${encoded}`;
+
+    // 1. Evento de conversión en Meta Pixel al enviar la solicitud
+    trackMetaEvent("Lead", {
+      content_name: state.service.id,
+      content_category: state.styleRef || "Barbería",
+      value: state.service.price,
+      currency: "CLP",
+    });
+
+    // 2. Respaldo automático en Google Sheets (aunque el cliente no abra WhatsApp)
+    sendLeadToGoogleSheets({
+      timestamp: new Date().toISOString(),
+      fullName: document.getElementById("fullName").value.trim(),
+      phone: phoneParsed.valid ? phoneParsed.formatted : phoneInput.value.trim(),
+      email: document.getElementById("email").value.trim(),
+      service: state.service.id,
+      price: state.service.price,
+      styleRef: state.styleRef || "",
+      preferredDate: document.getElementById("preferredDate").value,
+      schedule: state.schedule,
+      notes: document.getElementById("notes").value.trim(),
+      utm_source: utms.utm_source || "",
+      utm_medium: utms.utm_medium || "",
+      utm_campaign: utms.utm_campaign || "",
+      utm_content: utms.utm_content || "",
+      utm_term: utms.utm_term || "",
+      fbclid: utms.fbclid || "",
+      pageUrl: window.location.href,
+    });
 
     preview.textContent = message;
     openBtn.href = waUrl;
