@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JH BARBER — Agenda y Cotiza tu Corte</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Top progress bar -->
+  <div class="progress-track" aria-hidden="true">
+    <div class="progress-fill" id="progressFill"></div>
+  </div>
+
+  <main class="page-wrapper">
+    <header class="form-header">
+      <div class="brand-lockup">
+        <img src="fotos/logo-jh.svg" alt="JH BARBER" class="brand-logo" />
+        <div class="brand-meta">
+          <div class="studio-badge" id="studioBadge">JH BARBER</div>
+          <a href="https://www.instagram.com/Jhbarber.cl/" target="_blank" rel="noopener noreferrer" class="ig-handle">@jhbarber.cl · San Diego 333</a>
+        </div>
+      </div>
+      <h1 id="formTitle">Jhoseth Morales · Barbero Profesional</h1>
+      <p class="form-subtitle">
+        <strong>8 años de experiencia</strong> en barbería · 📍 <strong>San Diego 333</strong>. Elige tu servicio, revisa estilos de referencia y agenda tu cita directo por WhatsApp en menos de 1 minuto.
+      </p>
+    </header>
+
+    <!-- Gancho de ventas en video -->
+    <section class="video-hook-section" aria-label="Trabajos reales en video">
+      <div class="video-hook-header">
+        <div>
+          <span class="video-hook-kicker">Resultados reales · @jhbarber.cl</span>
+          <h2>Mira su trabajo en acción antes de agendar</h2>
+          <p class="video-hook-sub">
+            Toca cualquier clip para verlo en pantalla completa con sonido y comprueba la precisión en cada detalle.
+          </p>
+        </div>
+      </div>
+
+      <div class="video-reels-grid" id="videoReelsGrid"></div>
+
+      <div class="video-hook-cta-row">
+        <p><strong>¿Listo para tu próximo cambio?</strong> Elige tu servicio abajo y reserva en menos de 1 minuto.</p>
+        <a href="#quoteForm" class="btn-hook-jump">Elegir mi servicio ↓</a>
+      </div>
+    </section>
+
+    <form id="quoteForm" novalidate>
+      <!-- Paso 1: Servicios -->
+      <section class="form-section" data-section="1">
+        <div class="section-header">
+          <span class="step-pill">Paso 1 de 3</span>
+          <h2>Elige tu servicio</h2>
+          <p class="section-desc">Todos los servicios incluyen asesoría personalizada y terminaciones con navaja.</p>
+        </div>
+
+        <div class="field-group" data-required="true" data-field="service">
+          <label class="field-label">
+            ¿Qué servicio deseas agendar? <span class="req-badge" title="Obligatorio">*</span>
+          </label>
+          <div class="plan-grid" id="serviceOptions"></div>
+          <p class="error-msg" role="alert"></p>
+        </div>
+      </section>
+
+      <!-- Paso 2: Estilo de referencia -->
+      <section class="form-section" data-section="2">
+        <div class="section-header">
+          <span class="step-pill">Paso 2 de 3</span>
+          <h2>Estilo de referencia</h2>
+          <p class="section-desc">Elige una categoría para ver trabajos de referencia o indicarnos el estilo que buscas.</p>
+        </div>
+
+        <div class="field-group" data-required="false" data-field="styleRef">
+          <label class="field-label">
+            ¿Qué estilo te gustaría? <span class="opt-tag">Opcional</span>
+          </label>
+          <div class="chip-grid" id="styleRefOptions"></div>
+
+          <!-- Mini galería dinámica del estilo seleccionado -->
+          <div class="style-gallery-panel" id="styleGalleryPanel">
+            <div class="style-gallery-header">
+              <div>
+                <span class="gallery-kicker">Mini galería de referencia</span>
+                <h3 id="galleryStyleTitle">Selecciona un estilo para ver fotos de ejemplo</h3>
+              </div>
+              <span class="gallery-count" id="galleryCount"></span>
+            </div>
+            <div class="style-gallery-grid" id="styleGalleryGrid"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Paso 3: Datos y fecha -->
+      <section class="form-section" data-section="3">
+        <div class="section-header">
+          <span class="step-pill">Paso 3 de 3</span>
+          <h2>Tus datos y fecha preferida</h2>
+        </div>
+
+        <div class="inputs-grid">
+          <div class="field-group" data-required="true" data-field="fullName">
+            <label class="field-label" for="fullName">
+              ¿Cuál es tu nombre y apellido? <span class="req-badge">*</span>
+            </label>
+            <input type="text" id="fullName" name="fullName" placeholder="Ej. Mateo Rojas" required />
+            <p class="error-msg" role="alert"></p>
+          </div>
+
+          <div class="field-group" data-required="true" data-field="phone">
+            <label class="field-label" for="phone">
+              ¿Cuál es tu número telefónico (WhatsApp)? <span class="req-badge">*</span>
+            </label>
+            <input type="tel" id="phone" name="phone" placeholder="Ej. +56 9 1234 5678" required />
+            <p class="error-msg" role="alert"></p>
+          </div>
+
+          <div class="field-group" data-required="false" data-field="email">
+            <label class="field-label" for="email">
+              ¿Cuál es tu correo electrónico? <span class="opt-tag">Opcional</span>
+            </label>
+            <input type="email" id="email" name="email" placeholder="nombre@correo.com" />
+            <p class="error-msg" role="alert"></p>
+          </div>
+
+          <div class="field-group" data-required="true" data-field="preferredDate">
+            <label class="field-label" for="preferredDate">
+              ¿Qué fecha prefieres para tu atención? <span class="req-badge">*</span>
+            </label>
+            <input type="date" id="preferredDate" name="preferredDate" required />
+            <p class="helper-text">
+              Esta fecha será una solicitud de preferencia, no una hora confirmada. Luego coordinaremos disponibilidad contigo por WhatsApp.
+            </p>
+            <p class="error-msg" role="alert"></p>
+          </div>
+        </div>
+
+        <div class="field-group" data-required="true" data-field="schedule">
+          <label class="field-label">
+            ¿En qué bloque horario prefieres atenderte? <span class="req-badge">*</span>
+          </label>
+          <div class="option-row cols-2" id="scheduleOptions"></div>
+          <p class="error-msg" role="alert"></p>
+        </div>
+
+        <div class="field-group" data-required="false" data-field="notes">
+          <label class="field-label" for="notes">
+            ¿Algún comentario o detalle para tu corte? <span class="opt-tag">Opcional</span>
+          </label>
+          <textarea id="notes" name="notes" rows="3" placeholder="Ej. Mid fade en V, barba marcada natural, poco arriba..."></textarea>
+        </div>
+      </section>
+
+      <!-- Resumen incluido -->
+      <section class="summary-card" id="summaryCard" aria-live="polite">
+        <div class="summary-top">
+          <div>
+            <span class="summary-kicker">Resumen de tu solicitud</span>
+            <h3 id="summaryHeadline">Selecciona un servicio para ver el detalle</h3>
+          </div>
+          <div class="summary-total-box">
+            <span class="total-label">Total estimado</span>
+            <span class="total-amount" id="summaryTotal">$ 0</span>
+          </div>
+        </div>
+        <ul class="summary-list" id="summaryList"></ul>
+      </section>
+
+      <!-- Sticky bottom bar -->
+      <div class="sticky-footer">
+        <div class="sticky-inner">
+          <div class="sticky-price">
+            <span class="sticky-label">Total del servicio</span>
+            <strong class="sticky-value" id="stickyTotal">$ 0</strong>
+          </div>
+          <button type="submit" class="btn-submit" id="submitBtn">
+            <span>Enviar solicitud por WhatsApp</span>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M22 2L11 13"></path>
+              <path d="M22 2L15 22L11 13L2 9L22 2Z"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </form>
+  </main>
+
+  <!-- Confirmation modal -->
+  <div class="modal-backdrop" id="confirmModal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-icon">✓</div>
+      <h3 id="modalTitle">¡Solicitud lista para enviar!</h3>
+      <p class="modal-text">
+        Se abrirá WhatsApp con el detalle completo de tu servicio para que solo tengas que presionar <strong>Enviar</strong>.
+      </p>
+      <pre class="modal-preview" id="whatsappPreview"></pre>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" id="closeModalBtn">Volver a editar</button>
+        <a href="#" target="_blank" rel="noopener noreferrer" class="btn-whatsapp" id="openWhatsappBtn">
+          Abrir WhatsApp ahora →
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lightbox para ampliar fotos de la mini galería -->
+  <div class="lightbox-backdrop" id="lightboxModal" hidden>
+    <button type="button" class="lightbox-close" id="lightboxClose" aria-label="Cerrar galería">×</button>
+    <button type="button" class="lightbox-nav prev" id="lightboxPrev" aria-label="Foto anterior">‹</button>
+    <div class="lightbox-stage">
+      <img id="lightboxImg" src="" alt="" />
+      <p class="lightbox-caption" id="lightboxCaption"></p>
+    </div>
+    <button type="button" class="lightbox-nav next" id="lightboxNext" aria-label="Siguiente foto">›</button>
+  </div>
+
+  <!-- Modal reproductor de videos (Reels) -->
+  <div class="lightbox-backdrop" id="videoModal" hidden>
+    <button type="button" class="lightbox-close" id="videoModalClose" aria-label="Cerrar video">×</button>
+    <button type="button" class="lightbox-nav prev" id="videoPrev" aria-label="Video anterior">‹</button>
+    <div class="video-modal-stage">
+      <video id="videoModalPlayer" controls playsinline preload="metadata"></video>
+      <div class="video-modal-footer">
+        <p class="lightbox-caption" id="videoModalCaption"></p>
+        <button type="button" class="video-modal-cta" id="videoModalBookBtn">Quiero un corte así ↓</button>
+      </div>
+    </div>
+    <button type="button" class="lightbox-nav next" id="videoNext" aria-label="Siguiente video">›</button>
+  </div>
+
+  <script src="fotos/galeria.js?v=1"></script>
+  <script src="app.js?v=2"></script>
+</body>
+</html>
