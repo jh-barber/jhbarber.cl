@@ -131,10 +131,12 @@ const DATA = {
         "Limpieza facial profunda",
         "Sensación fresca y renovada",
       ],
-      image: getFirstPhotoOrFallback(
-        "servicios",
-        makePlaceholderPhoto("Corte + Limpieza Facial", "#0f766e", "#115e59", "✨")
-      ),
+      image:
+        getFolderPhotos("servicios").find((p) => p.includes("limpieza-facial")) ||
+        getFirstPhotoOrFallback(
+          "servicios",
+          makePlaceholderPhoto("Corte + Limpieza Facial", "#0f766e", "#115e59", "✨")
+        ),
     },
     {
       id: "Corte de cabello + barba + cejas",
@@ -161,10 +163,12 @@ const DATA = {
         "Diseño y limpieza de cejas",
         "Limpieza facial completa",
       ],
-      image: getFirstPhotoOrFallback(
-        "servicios",
-        makePlaceholderPhoto("Servicio Full VIP", "#7c2d12", "#b45309", "👑")
-      ),
+      image:
+        getFolderPhotos("servicios").find((p) => p.includes("full-vip")) ||
+        getFirstPhotoOrFallback(
+          "servicios",
+          makePlaceholderPhoto("Servicio Full VIP", "#7c2d12", "#b45309", "👑")
+        ),
     },
   ],
 
